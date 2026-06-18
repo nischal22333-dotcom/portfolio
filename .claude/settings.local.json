@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/blanx/AppData/Local/Temp/claude/C--Users-blanx-Downloads-New-folder/a498a377-3c4d-4542-a381-58f02e2d8ba3/tasks/**)",
+      "Bash(sleep 0.5)",
+      "Bash(gh --version)",
+      "Bash(gh auth *)",
+      "Bash(git --version)",
+      "Bash(git init *)",
+      "Bash(git add *)"
+    ]
+  }
+}
