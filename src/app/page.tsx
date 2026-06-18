@@ -1,272 +1,195 @@
-import Header from "@/components/Header";
+"use client";
+
+import HUD from "@/components/game/HUD";
+import Hero from "@/components/game/Hero";
+import Level from "@/components/game/Level";
+import StatBar from "@/components/game/StatBar";
+import QuestCard from "@/components/game/QuestCard";
+import Achievements from "@/components/game/Achievements";
 import Reveal from "@/components/Reveal";
+import { useGame } from "@/components/game/GameProvider";
 import {
   about,
   experience,
   profile,
-  projects,
-  skills,
+  quests,
+  skillGroups,
   socials,
 } from "@/content/portfolio";
 
 export default function Home() {
+  const { unlock, blip } = useGame();
+
   return (
     <>
-      <Header />
-      <main id="top">
-        {/* ── Hero ─────────────────────────────────────────────── */}
-        <section className="relative flex min-h-screen items-center overflow-hidden px-6 pt-20">
-          {/* Decorative background glow */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[800px] -translate-x-1/2 rounded-full opacity-30 blur-[120px]"
-            style={{
-              background:
-                "radial-gradient(circle, var(--accent), transparent 70%)",
-            }}
-          />
-          <div className="mx-auto w-full max-w-5xl">
-            <Reveal>
-              <p className="mb-4 text-sm font-medium uppercase tracking-widest text-muted">
-                {profile.location}
-              </p>
-            </Reveal>
-            <Reveal delay={80}>
-              <h1 className="text-4xl font-bold leading-[1.1] tracking-tight sm:text-6xl md:text-7xl">
-                Hi, I&apos;m <span className="gradient-text">{profile.name}</span>.
-                <br />
-                {profile.role}.
-              </h1>
-            </Reveal>
-            <Reveal delay={160}>
-              <p className="mt-6 max-w-xl text-lg text-muted">
-                {profile.tagline}
-              </p>
-            </Reveal>
-            <Reveal delay={240}>
-              <div className="mt-9 flex flex-wrap items-center gap-4">
-                <a
-                  href="#projects"
-                  className="rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background transition-opacity hover:opacity-90"
-                >
-                  View my work
-                </a>
-                <a
-                  href={`mailto:${profile.email}`}
-                  className="rounded-full border px-6 py-3 text-sm font-medium transition-colors hover:bg-card"
-                >
-                  Contact me
-                </a>
-              </div>
-            </Reveal>
-          </div>
-        </section>
+      <HUD />
+      <main>
+        <Hero />
 
-        {/* ── About ────────────────────────────────────────────── */}
-        <Section id="about" title="About" kicker="01">
-          <div className="grid gap-12 md:grid-cols-[1.5fr_1fr]">
-            <div className="space-y-4 text-lg leading-relaxed text-muted">
+        {/* ── WORLD 01 · ABOUT ─────────────────────────────────── */}
+        <Level id="about" world="01" title="THE PLAYER" unlockId="lore-master">
+          <div className="grid gap-10 md:grid-cols-[1.4fr_1fr]">
+            <div className="panel space-y-4 p-6 text-xl leading-relaxed text-muted">
               {about.paragraphs.map((p, i) => (
                 <Reveal key={i} delay={i * 80} as="p">
                   {p}
                 </Reveal>
               ))}
             </div>
-            <div className="flex flex-col gap-6">
-              {about.stats.map((stat, i) => (
+            <div className="grid grid-cols-2 gap-3">
+              {about.attributes.map((attr, i) => (
                 <Reveal
-                  key={stat.label}
-                  delay={i * 100}
-                  className="rounded-2xl border bg-card p-6"
+                  key={attr.label}
+                  delay={i * 80}
+                  className="panel flex flex-col items-center justify-center gap-1 p-5 text-center"
                 >
-                  <div className="text-3xl font-bold gradient-text">
-                    {stat.value}
-                  </div>
-                  <div className="mt-1 text-sm text-muted">{stat.label}</div>
+                  <span className="text-2xl bob" aria-hidden>
+                    {attr.icon}
+                  </span>
+                  <span className="font-pixel text-sm text-accent neon">
+                    {attr.value}
+                  </span>
+                  <span className="font-pixel text-[0.5rem] text-muted">
+                    {attr.label}
+                  </span>
                 </Reveal>
               ))}
             </div>
           </div>
-        </Section>
+        </Level>
 
-        {/* ── Skills ───────────────────────────────────────────── */}
-        <Section id="skills" title="Skills" kicker="02">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {skills.map((group, i) => (
-              <Reveal
-                key={group.category}
-                delay={i * 100}
-                className="rounded-2xl border bg-card p-6"
-              >
-                <h3 className="text-sm font-semibold uppercase tracking-widest text-muted">
+        {/* ── WORLD 02 · SKILLS ────────────────────────────────── */}
+        <Level id="skills" world="02" title="STAT SHEET" unlockId="theorycraft">
+          <div className="grid gap-6 lg:grid-cols-3">
+            {skillGroups.map((group, gi) => (
+              <Reveal key={group.category} delay={gi * 100} className="panel p-6">
+                <h3 className="mb-5 flex items-center gap-2 font-pixel text-[0.7rem] text-accent-3 neon">
+                  <span aria-hidden>{group.icon}</span>
                   {group.category}
                 </h3>
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {group.items.map((item) => (
-                    <li
-                      key={item}
-                      className="rounded-full border bg-background px-3 py-1 text-sm"
-                    >
-                      {item}
-                    </li>
+                <div className="space-y-4">
+                  {group.skills.map((skill, si) => (
+                    <StatBar
+                      key={skill.name}
+                      name={skill.name}
+                      level={skill.level}
+                      delay={si * 120}
+                    />
                   ))}
-                </ul>
-              </Reveal>
-            ))}
-          </div>
-        </Section>
-
-        {/* ── Projects ─────────────────────────────────────────── */}
-        <Section id="projects" title="Projects" kicker="03">
-          <div className="grid gap-6 sm:grid-cols-2">
-            {projects.map((project, i) => (
-              <Reveal
-                key={project.title}
-                delay={(i % 2) * 100}
-                className="group flex flex-col rounded-2xl border bg-card p-6 transition-colors hover:border-accent"
-              >
-                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-background text-2xl">
-                  {project.badge}
-                </div>
-                <h3 className="text-lg font-semibold">{project.title}</h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
-                  {project.description}
-                </p>
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {project.tags.map((tag) => (
-                    <li
-                      key={tag}
-                      className="rounded-full border px-2.5 py-0.5 text-xs text-muted"
-                    >
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-5 flex gap-4 text-sm font-medium">
-                  {project.liveUrl && (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-accent hover:underline"
-                    >
-                      Live demo →
-                    </a>
-                  )}
-                  {project.sourceUrl && (
-                    <a
-                      href={project.sourceUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-muted hover:text-foreground"
-                    >
-                      Source
-                    </a>
-                  )}
                 </div>
               </Reveal>
             ))}
           </div>
-        </Section>
+        </Level>
 
-        {/* ── Experience ───────────────────────────────────────── */}
-        <Section id="experience" title="Experience" kicker="04">
-          <ol className="relative border-l pl-8">
+        {/* ── WORLD 03 · QUESTS ────────────────────────────────── */}
+        <Level id="quests" world="03" title="QUEST BOARD" unlockId="quest-giver">
+          <div className="grid gap-5 sm:grid-cols-2">
+            {quests.map((quest, i) => (
+              <Reveal key={quest.title} delay={(i % 2) * 100}>
+                <QuestCard quest={quest} />
+              </Reveal>
+            ))}
+          </div>
+        </Level>
+
+        {/* ── WORLD 04 · CAMPAIGN LOG ──────────────────────────── */}
+        <Level id="log" world="04" title="CAMPAIGN LOG">
+          <ol className="relative space-y-5 border-l-2 border-border pl-6">
             {experience.map((item, i) => (
               <Reveal
                 key={`${item.company}-${item.period}`}
                 delay={i * 100}
                 as="li"
-                className="mb-10 last:mb-0"
+                className="panel relative p-5"
               >
-                <span className="absolute -left-[7px] mt-1.5 h-3 w-3 rounded-full bg-accent" />
+                <span className="absolute -left-[31px] top-6 h-4 w-4 border-2 border-accent bg-background" />
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="text-lg font-semibold">
-                    {item.role}{" "}
-                    <span className="text-muted">· {item.company}</span>
+                  <h3 className="font-pixel text-[0.68rem] leading-relaxed text-foreground">
+                    {item.role}
                   </h3>
-                  <span className="text-sm text-muted">{item.period}</span>
+                  <span className="font-pixel text-[0.55rem] text-accent-2 neon">
+                    {item.period}
+                  </span>
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
+                <p className="mt-1 font-pixel text-[0.55rem] text-accent-3">
+                  {item.company}
+                </p>
+                <p className="mt-3 text-lg leading-snug text-muted">
                   {item.description}
                 </p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {item.loot.map((l) => (
+                    <span
+                      key={l}
+                      className="border border-accent-4/40 bg-background px-2 py-0.5 font-pixel text-[0.5rem] text-accent-4"
+                    >
+                      🎁 {l}
+                    </span>
+                  ))}
+                </div>
               </Reveal>
             ))}
           </ol>
-        </Section>
+        </Level>
 
-        {/* ── Contact ──────────────────────────────────────────── */}
-        <Section id="contact" title="Get in touch" kicker="05">
-          <Reveal className="rounded-3xl border bg-card p-8 sm:p-12 text-center">
-            <h3 className="text-2xl font-bold sm:text-3xl">
-              Let&apos;s build something together.
+        {/* ── WORLD 05 · TROPHIES ──────────────────────────────── */}
+        <Level id="trophies" world="05" title="TROPHIES">
+          <Achievements />
+        </Level>
+
+        {/* ── WORLD 06 · CONTACT (boss room) ───────────────────── */}
+        <Level id="contact" world="06" title="FINAL BOSS" unlockId="completionist">
+          <Reveal className="panel panel-glow p-8 text-center sm:p-12">
+            <p className="font-pixel text-[0.6rem] text-accent-2 neon">
+              ⚔️ READY PLAYER ONE?
+            </p>
+            <h3 className="mx-auto mt-5 max-w-lg font-pixel text-base leading-relaxed text-foreground sm:text-xl">
+              LET&apos;S BUILD SOMETHING TOGETHER
             </h3>
-            <p className="mx-auto mt-3 max-w-md text-muted">
-              I&apos;m open to freelance work and full-time roles. The fastest
-              way to reach me is email.
+            <p className="mx-auto mt-4 max-w-md text-xl text-muted">
+              Open to freelance quests and full-time campaigns. Hit the button to
+              start a new game.
             </p>
             <a
               href={`mailto:${profile.email}`}
-              className="mt-7 inline-block rounded-full bg-foreground px-7 py-3 text-sm font-medium text-background transition-opacity hover:opacity-90"
+              onClick={() => {
+                unlock("talent-scout");
+                blip(659, 0.1);
+              }}
+              className="pixel-btn mt-8 inline-block text-accent neon"
             >
-              {profile.email}
+              ✉ {profile.email}
             </a>
-            <div className="mt-7 flex justify-center gap-6 text-sm">
+            <div className="mt-8 flex flex-wrap justify-center gap-4 font-pixel text-[0.55rem]">
               {socials.map((s) => (
                 <a
                   key={s.label}
                   href={s.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-muted transition-colors hover:text-foreground"
+                  onClick={() => {
+                    unlock("networker");
+                    blip(523, 0.06);
+                  }}
+                  className="text-muted transition-colors hover:text-accent"
                 >
                   {s.label}
                 </a>
               ))}
             </div>
           </Reveal>
-        </Section>
+        </Level>
       </main>
 
-      <footer className="border-t px-6 py-8">
-        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 text-sm text-muted sm:flex-row">
-          <p>
-            © {/* year is intentionally static for a deterministic static export */}
-            2026 {profile.name}. All rights reserved.
-          </p>
-          <p>Built with Next.js · Deployed on Cloudflare</p>
-        </div>
+      <footer className="border-t-2 border-border px-4 py-8 text-center">
+        <p className="font-pixel text-[0.5rem] leading-relaxed text-muted">
+          © 2026 {profile.name.toUpperCase()} · INSERT COIN TO CONTINUE
+        </p>
+        <p className="mt-2 font-pixel text-[0.45rem] text-border">
+          BUILT WITH NEXT.JS · DEPLOYED ON CLOUDFLARE
+        </p>
       </footer>
     </>
-  );
-}
-
-/** Shared section shell with a numbered kicker and heading. */
-function Section({
-  id,
-  title,
-  kicker,
-  children,
-}: {
-  id: string;
-  title: string;
-  kicker: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section id={id} className="scroll-mt-20 px-6 py-24">
-      <div className="mx-auto max-w-5xl">
-        <Reveal className="mb-12">
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-mono text-accent">{kicker}</span>
-            <span className="h-px flex-1 bg-border" />
-          </div>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
-            {title}
-          </h2>
-        </Reveal>
-        {children}
-      </div>
-    </section>
   );
 }

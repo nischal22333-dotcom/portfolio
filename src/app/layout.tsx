@@ -1,19 +1,31 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Press_Start_2P, VT323 } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/content/portfolio";
+import { GameProvider } from "@/components/game/GameProvider";
 
-const geist = Geist({
-  variable: "--font-geist-sans",
+// Headings, HUD, buttons — the chunky 8-bit face.
+const pixel = Press_Start_2P({
+  variable: "--font-pixel",
+  weight: "400",
   subsets: ["latin"],
 });
 
+// Body copy — a readable terminal-style font.
+const term = VT323({
+  variable: "--font-term",
+  weight: "400",
+  subsets: ["latin"],
+});
+
+const title = `${profile.name} — ${profile.role} [PRESS START]`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),
-  title: `${profile.name} — ${profile.role}`,
+  title,
   description: profile.tagline,
   openGraph: {
-    title: `${profile.name} — ${profile.role}`,
+    title,
     description: profile.tagline,
     url: profile.siteUrl,
     siteName: profile.name,
@@ -21,7 +33,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${profile.name} — ${profile.role}`,
+    title,
     description: profile.tagline,
   },
 };
@@ -31,7 +43,9 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${geist.variable} antialiased`}>{children}</body>
+      <body className={`${pixel.variable} ${term.variable} antialiased`}>
+        <GameProvider>{children}</GameProvider>
+      </body>
     </html>
   );
 }
